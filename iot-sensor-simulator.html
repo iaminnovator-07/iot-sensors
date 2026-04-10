@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IoT Sensor Simulator — Physics Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+/* ═══════════════════════════════════════════════
+   IoT SENSOR SIMULATOR — STYLESHEET
+   Aesthetic: Industrial lab notebook + student poster
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg:       #f4efe4;
+  --ink:      #1a1a1a;
+  --teal:     #1a5f6a;
+  --rust:     #c4521a;
+  --muted:    #8a7f72;
+  --pale:     #ede8dc;
+  --border:   2px solid #1a1a1a;
+  --teal-border: 2px solid #1a5f6a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--teal); }
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--ink);
+  border-bottom: 3px solid var(--rust);
+}
+
+.nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+
+.nav-logo {
+  font-family: 'Courier Prime', monospace;
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: 0.05em;
+  user-select: none;
+}
+
+.nav-logo em {
+  color: var(--rust);
+  font-style: normal;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 0;
+}
+
+.nav-links li a {
+  display: block;
+  padding: 6px 14px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.82rem;
+  color: #ccc;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.15s, background 0.15s;
+  border-left: 1px solid #333;
+}
+
+.nav-links li:last-child a { border-right: 1px solid #333; }
+
+.nav-links li a:hover {
+  color: #fff;
+  background: var(--teal);
+}
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: 1px solid #555;
+  color: #fff;
+  font-size: 1.1rem;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-family: 'Courier Prime', monospace;
+}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 120px 32px 64px;
+}
+
+.hero-tag {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--rust);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--rust);
+  padding-left: 10px;
+}
+
+.hero-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(2.8rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+
+.hero-title em {
+  color: var(--teal);
+  font-style: italic;
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: #444;
+  max-width: 580px;
+  margin-bottom: 28px;
+  line-height: 1.75;
+}
+
+.hero-howto {
+  background: var(--pale);
+  border: var(--border);
+  border-left: 4px solid var(--teal);
+  padding: 14px 18px;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 28px;
+  max-width: 560px;
+}
+
+.label-tag {
+  display: inline-block;
+  background: var(--teal);
+  color: #fff;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  padding: 2px 7px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  border: var(--border);
+  padding: 4px 12px;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+/* ══════════════════════════════════════
+   STRIPE DIVIDER
+══════════════════════════════════════ */
+.stripe-divider {
+  width: 100%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink) 0px,
+    var(--ink) 4px,
+    var(--bg) 4px,
+    var(--bg) 12px
+  );
+  margin: 16px 0;
+}
+
+/* ══════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════ */
+.section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 32px 56px;
+}
+
+.section-header {
+  margin-bottom: 36px;
+}
+
+.section-header h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--teal);
+  margin-bottom: 14px;
+  display: inline-block;
+}
+
+.section-intro {
+  font-size: 0.96rem;
+  color: #444;
+  max-width: 640px;
+  line-height: 1.75;
+}
+
+.cite {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ══════════════════════════════════════
+   SENSOR BLOCKS
+══════════════════════════════════════ */
+.sensor-block {
+  border: var(--border);
+  padding: 28px 24px 20px;
+  margin-bottom: 32px;
+  position: relative;
+  background: #faf7f1;
+}
+
+.sensor-block::before {
+  content: '';
+  position: absolute;
+  top: 6px; left: 6px;
+  right: -6px; bottom: -6px;
+  background: var(--ink);
+  z-index: -1;
+}
+
+.block-tag {
+  position: absolute;
+  top: -1px; left: -1px;
+  background: var(--ink);
+  color: #fff;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  text-transform: uppercase;
+}
+
+.sensor-block h3 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin-top: 22px;
+  margin-bottom: 6px;
+}
+
+.sensor-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-style: italic;
+}
+
+.formula-line {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.95rem;
+  color: var(--teal);
+  border-left: 3px solid var(--rust);
+  padding: 8px 12px;
+  background: var(--pale);
+  margin: 12px 0 18px;
+  word-break: break-word;
+}
+
+.fixed-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fixed-params span {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border: 1px dashed var(--muted);
+  padding: 2px 8px;
+}
+
+/* ── INPUT ROWS ── */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.input-row label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.82rem;
+  color: var(--ink);
+  min-width: 180px;
+  letter-spacing: 0.03em;
+}
+
+.input-row input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--teal);
+  cursor: pointer;
+  height: 4px;
+}
+
+.slider-val {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.82rem;
+  color: var(--rust);
+  min-width: 80px;
+  font-weight: 700;
+}
+
+/* ── OUTPUT BOX ── */
+.output-box {
+  font-family: 'Courier Prime', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  border: var(--border);
+  padding: 10px 18px;
+  background: #fff;
+  display: inline-block;
+  margin: 8px 0 14px;
+  min-width: 200px;
+  border-left: 4px solid var(--teal);
+}
+
+.output-box span {
+  color: var(--teal);
+}
+
+/* ── THEORY NOTE ── */
+.theory-note {
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-style: italic;
+  border-top: 1px dashed var(--muted);
+  padding-top: 10px;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+/* ── TOGGLE SWITCH ── */
+.toggle-row { gap: 18px; }
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #ccc;
+  border: var(--border);
+  transition: background 0.2s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 2px;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+
+.toggle-switch input:checked + .toggle-slider { background: var(--teal); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(26px); }
+
+.sensor-note-sm {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.76rem;
+  color: var(--rust);
+  margin: 6px 0 4px;
+  letter-spacing: 0.03em;
+}
+
+/* ── DIGITAL OUTPUT ── */
+.digital-output {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 14px 0 10px;
+}
+
+.dig-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  border-right: 2px solid var(--muted);
+  padding-right: 8px;
+}
+
+.dig-value {
+  font-family: 'Courier Prime', monospace;
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1;
+  transition: color 0.2s;
+  border: var(--border);
+  padding: 6px 20px;
+  background: #fff;
+  min-width: 100px;
+  text-align: center;
+}
+
+.dig-value.active {
+  color: var(--teal);
+  border-color: var(--teal);
+  background: #edf5f6;
+}
+
+/* ── THRESHOLD LABEL ── */
+.threshold-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  color: var(--rust);
+  margin-bottom: 12px;
+  padding: 3px 8px;
+  border-left: 3px solid var(--rust);
+  background: #fdf0e8;
+}
+
+/* ══════════════════════════════════════
+   THEORY SECTION
+══════════════════════════════════════ */
+.theory-block {
+  border: var(--border);
+  padding: 24px;
+  margin-bottom: 28px;
+  background: #faf7f1;
+}
+
+.theory-block h3 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--muted);
+}
+
+.theory-block p {
+  font-size: 0.93rem;
+  line-height: 1.75;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.theory-block p:last-child { margin-bottom: 0; }
+
+.cite-line {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 12px !important;
+  padding-top: 10px;
+  border-top: 1px dashed var(--muted);
+}
+
+/* ── THREE LAYERS ── */
+.three-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.layer {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 12px;
+  background: var(--pale);
+  border-left: 3px solid var(--teal);
+}
+
+.layer-num {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--teal);
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 20px;
+}
+
+.layer p { margin: 0; }
+.layer strong { color: var(--teal); }
+
+/* ── TWO COLUMN ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 14px 0;
+}
+
+@media (max-width: 600px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+.col-box {
+  border: var(--border);
+  padding: 16px;
+}
+
+.col-header {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  padding: 4px 8px;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+
+.analog-col .col-header { background: var(--teal); color: #fff; }
+.digital-col .col-header { background: var(--rust); color: #fff; }
+
+.col-box p { font-size: 0.88rem; line-height: 1.65; }
+.examples {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.78rem !important;
+  color: var(--muted);
+  margin-top: 10px !important;
+}
+
+/* ── SENSOR TABLE ── */
+.sensor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 14px 0;
+}
+
+.sensor-table th {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.sensor-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.sensor-table tr:nth-child(even) td { background: var(--pale); }
+.sensor-table tr:hover td { background: #e8f0f1; }
+
+/* ── ARXIV BOX ── */
+.fetch-note {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.arxiv-box {
+  border: var(--border);
+  border-left: 4px solid var(--teal);
+  padding: 16px;
+  background: #fff;
+  min-height: 80px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #333;
+}
+
+/* Loading dots */
+.loading-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.loading-dots span {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--teal);
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* Theory citation block */
+.theory-citation {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  border: 1px dashed var(--muted);
+  padding: 14px 16px;
+  margin-top: 8px;
+  line-height: 1.65;
+}
+
+/* ══════════════════════════════════════
+   REFERENCES
+══════════════════════════════════════ */
+.ref-list {
+  list-style: none;
+  counter-reset: ref-counter;
+  padding: 0;
+}
+
+.ref-item {
+  counter-increment: ref-counter;
+  padding: 18px 18px 18px 56px;
+  border: var(--border);
+  margin-bottom: 14px;
+  background: #faf7f1;
+  position: relative;
+}
+
+.ref-item::before {
+  content: '[' counter(ref-counter) ']';
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.ref-authors {
+  font-size: 0.88rem;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+.ref-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.ref-journal {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.ref-link {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.78rem;
+  color: var(--teal);
+  word-break: break-all;
+  text-decoration: none;
+}
+
+.ref-link:hover {
+  text-decoration: underline;
+  color: var(--rust);
+}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+.site-footer {
+  background: var(--ink);
+  color: #999;
+  padding: 22px 32px;
+  margin-top: 32px;
+}
+
+.footer-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 680px) {
+  .nav-links { display: none; flex-direction: column; }
+  .nav-links.open {
+    display: flex;
+    position: absolute;
+    top: 52px; left: 0; right: 0;
+    background: var(--ink);
+    border-top: 1px solid #333;
+    z-index: 99;
+  }
+  .nav-links li a { border: none; border-bottom: 1px solid #333; padding: 12px 20px; }
+  .nav-toggle { display: block; }
+  .hero { padding: 100px 20px 48px; }
+  .section { padding: 36px 20px 44px; }
+  .sensor-block { padding: 24px 16px 16px; }
+  .input-row label { min-width: 140px; }
+  .footer-inner { flex-direction: column; gap: 4px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <span class="nav-logo">⬡ IoT<em>sim</em></span>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#analog">Analog</a></li>
+      <li><a href="#digital">Digital</a></li>
+      <li><a href="#theory">Theory</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ HERO -->
+<section id="home" class="hero">
+  <div class="hero-tag">PHYSICS PROJECT / IoT SENSORS</div>
+  <h1 class="hero-title">IoT Sensor<br/><em>Simulator.</em></h1>
+  <p class="hero-sub">
+    Interactive simulations of how IoT sensors convert physical quantities
+    into electrical signals — both analog and digital. Adjust inputs and
+    watch the physics recalculate in real time.
+  </p>
+  <div class="hero-howto">
+    <span class="label-tag">HOW TO USE</span>
+    Move the sliders or toggle switches in each sensor block.
+    Outputs update live based on real physics formulas.
+  </div>
+  <div class="hero-pills">
+    <span class="pill">8 Sensors</span>
+    <span class="pill">Real Formulas</span>
+    <span class="pill">Live Output</span>
+    <span class="pill">IEEE-sourced Theory</span>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- ═══════════════════════════════════════ ANALOG SENSORS -->
+<section id="analog" class="section">
+  <div class="section-header">
+    <h2>Analog Sensors</h2>
+    <p class="section-intro">
+      An analog sensor produces a <strong>continuously varying</strong> output signal — 
+      a voltage or resistance that maps directly to a physical quantity like 
+      temperature or light intensity. The output can take any value within a range, 
+      not just 0 or 1.
+      <span class="cite">[Chan et al., 2024]</span>
+    </p>
+  </div>
+
+  <!-- A1: NTC Thermistor -->
+  <div class="sensor-block" id="a1">
+    <span class="block-tag">A1 / NTC THERMISTOR</span>
+    <h3>Temperature Sensor</h3>
+    <p class="sensor-desc">Measures temperature via resistance change in a negative temperature coefficient material.</p>
+    <div class="formula-line">R = R₀ × e^( B × (1/T − 1/T₀) )&nbsp;&nbsp;&nbsp;[T in Kelvin]</div>
+    <div class="fixed-params">
+      <span>R₀ = 10000 Ω</span>
+      <span>B = 3950 K</span>
+      <span>T₀ = 298.15 K (25°C ref)</span>
+    </div>
+    <div class="input-row">
+      <label>Temperature (°C)</label>
+      <input type="range" min="-10" max="100" value="25" oninput="calcThermistor(this.value)" id="thermSlider"/>
+      <span class="slider-val" id="thermVal">[25 °C]</span>
+    </div>
+    <div class="output-box">R = <span id="thermOut">10000.00</span> Ω</div>
+    <p class="theory-note">
+      NTC thermistors are used in IoT wildfire ground-nodes to detect rapid ambient 
+      temperature rise near ignition points. Resistance drops sharply as heat increases,
+      triggering threshold alerts. <span class="cite">[Chan et al., 2024, §III-A]</span>
+    </p>
+  </div>
+
+  <!-- A2: LDR -->
+  <div class="sensor-block" id="a2">
+    <span class="block-tag">A2 / LDR</span>
+    <h3>Light Dependent Resistor</h3>
+    <p class="sensor-desc">Resistance drops as photon flux increases — photoconductivity effect.</p>
+    <div class="formula-line">R = k / Lux^α&nbsp;&nbsp;&nbsp;(k = 500000, α = 0.7)</div>
+    <div class="input-row">
+      <label>Light Intensity (lux)</label>
+      <input type="range" min="1" max="10000" value="500" oninput="calcLDR(this.value)" id="ldrSlider"/>
+      <span class="slider-val" id="ldrVal">[500 lux]</span>
+    </div>
+    <div class="output-box">R = <span id="ldrOut">3218.15</span> Ω</div>
+    <p class="theory-note">
+      Optical sensors detect changes in light scattering caused by smoke particles 
+      suspended in air. In IoT wildfire systems, LDR-based nodes flag abnormal 
+      drops in ambient light — an early smoke indicator.
+      <span class="cite">[Chan et al., 2024, §III-B]</span>
+    </p>
+  </div>
+
+  <!-- A3: Pressure Sensor -->
+  <div class="sensor-block" id="a3">
+    <span class="block-tag">A3 / PIEZOELECTRIC</span>
+    <h3>Pressure Sensor</h3>
+    <p class="sensor-desc">Converts mechanical force over an area into a measurable pressure (Pascal).</p>
+    <div class="formula-line">P = F / A&nbsp;&nbsp;&nbsp;(A converted: cm² → m²)</div>
+    <div class="input-row">
+      <label>Force (N)</label>
+      <input type="range" min="1" max="500" value="50" oninput="calcPressure()" id="forceSlider"/>
+      <span class="slider-val" id="forceVal">[50 N]</span>
+    </div>
+    <div class="input-row">
+      <label>Area (cm²)</label>
+      <input type="range" min="1" max="100" value="10" oninput="calcPressure()" id="areaSlider"/>
+      <span class="slider-val" id="areaVal">[10 cm²]</span>
+    </div>
+    <div class="output-box">P = <span id="pressOut">50000.00</span> Pa</div>
+    <p class="theory-note">
+      Pressure sensors in IoT ground nodes track atmospheric pressure changes 
+      correlated with fire weather conditions — low pressure systems often precede 
+      dangerous fire weather. <span class="cite">[Chan et al., 2024, §III-A]</span>
+    </p>
+  </div>
+
+  <!-- A4: Ultrasonic -->
+  <div class="sensor-block" id="a4">
+    <span class="block-tag">A4 / ULTRASONIC</span>
+    <h3>Distance Sensor</h3>
+    <p class="sensor-desc">Measures distance by timing a high-frequency sound pulse echo.</p>
+    <div class="formula-line">d = (v × t) / 2&nbsp;&nbsp;&nbsp;(v = 343 m/s, t in µs)</div>
+    <div class="input-row">
+      <label>Time of Flight (µs)</label>
+      <input type="range" min="100" max="5000" value="1000" oninput="calcUltrasonic(this.value)" id="tofSlider"/>
+      <span class="slider-val" id="tofVal">[1000 µs]</span>
+    </div>
+    <div class="output-box">d = <span id="ultraOut">17.15</span> cm</div>
+    <p class="theory-note">
+      Ultrasonic sensors are deployed in IoT end-nodes to detect physical obstructions 
+      or measure proximity. In wildfire systems, they can detect structural changes in 
+      sensor housings caused by debris. <span class="cite">[Chan et al., 2024, §II-A]</span>
+    </p>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- ═══════════════════════════════════════ DIGITAL SENSORS -->
+<section id="digital" class="section">
+  <div class="section-header">
+    <h2>Digital Sensors</h2>
+    <p class="section-intro">
+      A digital sensor produces a <strong>binary output</strong> — either 0 (LOW) or 1 (HIGH) — 
+      based on whether a measured quantity crosses a predefined threshold. 
+      The output has no in-between; it snaps between two discrete states.
+      <span class="cite">[Chan et al., 2024]</span>
+    </p>
+  </div>
+
+  <!-- D1: PIR -->
+  <div class="sensor-block" id="d1">
+    <span class="block-tag">D1 / PIR SENSOR</span>
+    <h3>Passive Infrared — Motion/Flame</h3>
+    <p class="sensor-desc">Detects change in IR radiation using a pyroelectric element and Fresnel lens array.</p>
+    <div class="formula-line">Output = ΔIR_radiation > threshold ? 1 : 0</div>
+    <div class="input-row toggle-row">
+      <label>IR Radiation Change Detected</label>
+      <label class="toggle-switch">
+        <input type="checkbox" id="pirToggle" onchange="calcPIR()"/>
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="slider-val" id="pirState">[No change]</span>
+    </div>
+    <div class="digital-output">
+      <span class="dig-label">OUTPUT</span>
+      <span class="dig-value" id="pirOut">0</span>
+    </div>
+    <p class="sensor-note-sm">PIR detects IR radiation <em>change</em> — not absolute heat level.</p>
+    <p class="theory-note">
+      PIR sensors use pyroelectric elements sensitive to infrared radiation. 
+      In IoT wildfire nodes, they identify heat signatures from flames using 
+      Fresnel lens arrays that divide the detection field into zones — any 
+      movement of IR source between zones triggers the binary output.
+      <span class="cite">[Chan et al., 2024, §III-C]</span>
+    </p>
+  </div>
+
+  <!-- D2: Reed Switch -->
+  <div class="sensor-block" id="d2">
+    <span class="block-tag">D2 / REED SWITCH</span>
+    <h3>Magnetic Field Sensor</h3>
+    <p class="sensor-desc">Ferromagnetic reeds inside a sealed glass capsule close when field exceeds threshold.</p>
+    <div class="formula-line">Output = B_field > 20 mT ? 1 : 0</div>
+    <div class="input-row">
+      <label>Magnetic Field Strength (mT)</label>
+      <input type="range" min="0" max="100" value="10" oninput="calcReed(this.value)" id="reedSlider"/>
+      <span class="slider-val" id="reedVal">[10 mT]</span>
+    </div>
+    <div class="threshold-label">Threshold: <strong>20 mT</strong> — switch closes above this</div>
+    <div class="digital-output">
+      <span class="dig-label">OUTPUT</span>
+      <span class="dig-value" id="reedOut">0</span>
+    </div>
+    <p class="theory-note">
+      Reed switches produce a crisp binary output once a magnetic field threshold 
+      is exceeded. Used in IoT systems to detect door/panel states and as 
+      tamper-detection sensors on equipment in remote wildfire monitoring nodes.
+      <span class="cite">[Chan et al., 2024, §II-A]</span>
+    </p>
+  </div>
+
+  <!-- D3: Capacitive Touch -->
+  <div class="sensor-block" id="d3">
+    <span class="block-tag">D3 / CAPACITIVE</span>
+    <h3>Touch / Proximity Sensor</h3>
+    <p class="sensor-desc">Detects presence by measuring change in capacitance at the sensor plate surface.</p>
+    <div class="formula-line">C = ε₀ × A / d&nbsp;&nbsp;→&nbsp;&nbsp;Output = C > 15 pF ? 1 : 0</div>
+    <div class="input-row">
+      <label>Measured Capacitance (pF)</label>
+      <input type="range" min="0" max="50" value="8" oninput="calcCap(this.value)" id="capSlider"/>
+      <span class="slider-val" id="capVal">[8 pF]</span>
+    </div>
+    <div class="threshold-label">Threshold: <strong>15 pF</strong> — touch detected above this</div>
+    <div class="digital-output">
+      <span class="dig-label">OUTPUT</span>
+      <span class="dig-value" id="capOut">0</span>
+    </div>
+    <p class="theory-note">
+      Capacitive sensors detect proximity or touch by measuring the change in 
+      capacitance when a conductive object (like a human finger) enters the 
+      sensor's electric field. Core interface technology in IoT devices.
+      <span class="cite">[Chan et al., 2024, §II-A]</span>
+    </p>
+  </div>
+
+  <!-- D4: IR Obstacle -->
+  <div class="sensor-block" id="d4">
+    <span class="block-tag">D4 / IR OBSTACLE</span>
+    <h3>IR Obstacle / Flame Sensor</h3>
+    <p class="sensor-desc">IR emitter + photodiode receiver pair — output flips when an object or flame interrupts the beam.</p>
+    <div class="formula-line">Output = distance &lt; 30 cm ? 1 : 0&nbsp;&nbsp;(object detected)</div>
+    <div class="input-row">
+      <label>Object Distance (cm)</label>
+      <input type="range" min="0" max="100" value="60" oninput="calcIR(this.value)" id="irSlider"/>
+      <span class="slider-val" id="irVal">[60 cm]</span>
+    </div>
+    <div class="threshold-label">Threshold: <strong>30 cm</strong> — object/flame detected below this</div>
+    <div class="digital-output">
+      <span class="dig-label">OUTPUT</span>
+      <span class="dig-value" id="irOut">0</span>
+    </div>
+    <p class="theory-note">
+      IR photodiode sensors detect flame radiation in the infrared spectrum (~760 nm–1100 nm). 
+      In IoT wildfire nodes, they act as flame proximity detectors — the emitter sends 
+      a pulse and the receiver checks if reflected IR intensity exceeds a threshold.
+      <span class="cite">[Chan et al., 2024, §III-C]</span>
+    </p>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- ═══════════════════════════════════════ THEORY -->
+<section id="theory" class="section">
+  <div class="section-header">
+    <h2>Theory</h2>
+    <p class="section-intro">
+      Background concepts sourced from peer-reviewed IEEE research on IoT sensing systems.
+      Abstract below is fetched live from the arXiv API.
+    </p>
+  </div>
+
+  <div class="theory-block">
+    <h3>1. What is an IoT Sensing System?</h3>
+    <p>
+      IoT ground sensing systems are composed of three core hardware layers that work 
+      together to collect, relay, and process real-world physical data:
+    </p>
+    <div class="three-layers">
+      <div class="layer">
+        <span class="layer-num">i</span>
+        <div>
+          <strong>End Nodes (EDs)</strong><br/>
+          Ground-level sensors paired with microcontrollers (MCUs). They collect 
+          raw physical data — temperature, light, gas concentration, IR radiation — 
+          and perform initial preprocessing before transmission.
+        </div>
+      </div>
+      <div class="layer">
+        <span class="layer-num">ii</span>
+        <div>
+          <strong>Gateways</strong><br/>
+          Aggregate data from multiple End Nodes via low-power wide area network 
+          (LPWAN) protocols such as LoRa or Zigbee, and relay it upstream.
+        </div>
+      </div>
+      <div class="layer">
+        <span class="layer-num">iii</span>
+        <div>
+          <strong>Central Node / Cloud Server</strong><br/>
+          Receives aggregated data, runs detection algorithms (anomaly detection, 
+          ML classifiers), stores historical records, and triggers alerts.
+        </div>
+      </div>
+    </div>
+    <p class="cite-line">Source: Chan et al., arXiv:2312.10919, §II</p>
+  </div>
+
+  <div class="theory-block">
+    <h3>2. Analog vs Digital Signals</h3>
+    <div class="two-col">
+      <div class="col-box analog-col">
+        <div class="col-header">ANALOG</div>
+        <p>
+          Output is a <strong>continuously varying</strong> electrical quantity 
+          (voltage, resistance, current). It can take any value within a physical range.
+          The signal must be passed through an ADC (Analog-to-Digital Converter) 
+          before a microcontroller can process it.
+        </p>
+        <p class="examples">Examples on this site: Thermistor, LDR, Pressure, Ultrasonic</p>
+      </div>
+      <div class="col-box digital-col">
+        <div class="col-header">DIGITAL</div>
+        <p>
+          Output is <strong>binary</strong> — either HIGH (1) or LOW (0) — based on 
+          whether a measured quantity crosses a predefined threshold. No conversion 
+          needed; MCUs read the signal directly via GPIO pins.
+        </p>
+        <p class="examples">Examples on this site: PIR, Reed Switch, Capacitive, IR</p>
+      </div>
+    </div>
+    <p class="cite-line">Source: Chan et al., arXiv:2312.10919, §II-A</p>
+  </div>
+
+  <div class="theory-block">
+    <h3>3. Why Ground-Based IoT Sensing?</h3>
+    <p>
+      Satellite and UAV-based detection systems have fundamental limitations for 
+      early-stage wildfire detection: satellites have restricted temporal/spatial 
+      resolution, UAVs require authorisation and have limited flight endurance, 
+      and watchtower cameras suffer from line-of-sight blockage in hilly terrain.
+    </p>
+    <p>
+      Ground-based IoT sensor nodes placed near ignition-prone areas can detect 
+      environmental changes — temperature spikes, gas concentration rises, 
+      humidity drops — in near real-time, providing early-alarm capability 
+      that <em>complements</em> other detection methods rather than replacing them.
+      Communication delay from ground sensor to cloud can be reduced to a few minutes.
+    </p>
+    <p class="cite-line">Source: Chan et al., arXiv:2312.10919, §I-B</p>
+  </div>
+
+  <div class="theory-block">
+    <h3>4. Sensor Types in Real IoT Wildfire Systems</h3>
+    <p>The following sensor categories are deployed in real IoT wildfire detection nodes:</p>
+    <table class="sensor-table">
+      <thead>
+        <tr><th>Sensor Type</th><th>Physical Quantity</th><th>Signal Type</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>NTC Thermistor / RTD</td><td>Temperature</td><td>Analog</td></tr>
+        <tr><td>LDR / Optical Scattering</td><td>Light / Smoke</td><td>Analog</td></tr>
+        <tr><td>Piezoelectric</td><td>Pressure / Vibration</td><td>Analog</td></tr>
+        <tr><td>Ultrasonic</td><td>Distance / Proximity</td><td>Analog (pulse-echo)</td></tr>
+        <tr><td>PIR (Pyroelectric)</td><td>IR Radiation Change</td><td>Digital</td></tr>
+        <tr><td>Reed Switch</td><td>Magnetic Field</td><td>Digital</td></tr>
+        <tr><td>Capacitive</td><td>Capacitance / Touch</td><td>Digital</td></tr>
+        <tr><td>IR Photodiode</td><td>Flame / Obstacle</td><td>Digital</td></tr>
+        <tr><td>MoS Gas Sensor</td><td>CO, CO₂, VOC</td><td>Analog</td></tr>
+        <tr><td>NDIR Gas Sensor</td><td>CO₂ concentration</td><td>Analog</td></tr>
+      </tbody>
+    </table>
+    <p class="cite-line">Source: Chan et al., arXiv:2312.10919, Table III — Sensor Survey</p>
+  </div>
+
+  <!-- Live arXiv Abstract Fetch -->
+  <div class="theory-block" id="arxiv-block">
+    <h3>5. Live Abstract — Primary Source Paper</h3>
+    <p class="fetch-note">Fetching abstract live from arXiv API…</p>
+    <div id="arxiv-abstract" class="arxiv-box">
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <p class="cite-line" id="arxiv-meta"></p>
+  </div>
+
+  <div class="theory-citation">
+    Theory content adapted from: Chan, C.C., Alvi, S.A., Zhou, X., Durrani, S., Wilson, N., Yebra, M. (2024). 
+    <em>A Survey on IoT Ground Sensing Systems for Early Wildfire Detection: Technologies, Challenges and Opportunities.</em> 
+    IEEE Internet of Things Journal. arXiv:2312.10919.
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- ═══════════════════════════════════════ REFERENCES -->
+<section id="references" class="section">
+  <div class="section-header">
+    <h2>References</h2>
+  </div>
+
+  <ol class="ref-list">
+    <li class="ref-item">
+      <div class="ref-authors">Chan, C.C., Alvi, S.A., Zhou, X., Durrani, S., Wilson, N., Yebra, M.</div>
+      <div class="ref-title">"A Survey on IoT Ground Sensing Systems for Early Wildfire Detection: Technologies, Challenges and Opportunities."</div>
+      <div class="ref-journal">IEEE Internet of Things Journal, 2024. arXiv:2312.10919.</div>
+      <a href="https://arxiv.org/pdf/2312.10919" target="_blank" rel="noopener" class="ref-link">→ https://arxiv.org/pdf/2312.10919</a>
+    </li>
+    <li class="ref-item">
+      <div class="ref-title">IEEE Internet of Things Journal — Latest Issues.</div>
+      <div class="ref-journal">IEEE Xplore Digital Library.</div>
+      <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6488907" target="_blank" rel="noopener" class="ref-link">→ https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6488907</a>
+    </li>
+    <li class="ref-item">
+      <div class="ref-title">IEEE Sensors Journal — Latest Issues.</div>
+      <div class="ref-journal">IEEE Xplore Digital Library.</div>
+      <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=7361" target="_blank" rel="noopener" class="ref-link">→ https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=7361</a>
+    </li>
+    <li class="ref-item">
+      <div class="ref-title">IEEE IoT Publications and Articles Hub.</div>
+      <div class="ref-journal">IEEE Internet of Things Community.</div>
+      <a href="https://iot.ieee.org/articles-publications.html" target="_blank" rel="noopener" class="ref-link">→ https://iot.ieee.org/articles-publications.html</a>
+    </li>
+    <li class="ref-item">
+      <div class="ref-authors">Survey on Intelligent Internet of Things (IIoT).</div>
+      <div class="ref-title">"Applications, Security, Privacy, and Future Directions."</div>
+      <div class="ref-journal">arXiv:2406.03820, 2024.</div>
+      <a href="https://arxiv.org/pdf/2406.03820" target="_blank" rel="noopener" class="ref-link">→ https://arxiv.org/pdf/2406.03820</a>
+    </li>
+  </ol>
+</section>
+
+<!-- ═══════════════════════════════════════ FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>⬡ IoT Sensor Simulator — Physics Project</span>
+    <span>Theory sourced from Chan et al. (2024) arXiv:2312.10919</span>
+    <span>Stack: HTML · CSS · JS — no frameworks</span>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════
+   IoT SENSOR SIMULATOR — JAVASCRIPT
+   All sensor simulations + arXiv live abstract fetch
+   ═══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════
+   NAVBAR MOBILE TOGGLE
+══════════════════════════════════════ */
+document.getElementById('navToggle').addEventListener('click', function () {
+  const links = document.querySelector('.nav-links');
+  links.classList.toggle('open');
+});
+
+// Close nav on link click (mobile)
+document.querySelectorAll('.nav-links a').forEach(function (link) {
+  link.addEventListener('click', function () {
+    document.querySelector('.nav-links').classList.remove('open');
+  });
+});
+
+/* ══════════════════════════════════════
+   ANALOG SENSOR FUNCTIONS
+══════════════════════════════════════ */
+
+/* A1 — NTC Thermistor
+   Formula: R = R₀ × e^( B × (1/T − 1/T₀) )
+   R₀ = 10000 Ω, B = 3950, T₀ = 298.15 K
+*/
+function calcThermistor(val) {
+  const T_C   = parseFloat(val);
+  const T_K   = T_C + 273.15;
+  const R0    = 10000;
+  const B     = 3950;
+  const T0_K  = 298.15;
+
+  const R = R0 * Math.exp(B * (1 / T_K - 1 / T0_K));
+
+  document.getElementById('thermVal').textContent = '[' + T_C + ' °C]';
+  document.getElementById('thermOut').textContent = formatNum(R);
+}
+
+/* A2 — LDR (Light Dependent Resistor)
+   Formula: R = k / Lux^α   (k=500000, α=0.7)
+*/
+function calcLDR(val) {
+  const lux = parseFloat(val);
+  const k   = 500000;
+  const a   = 0.7;
+
+  const R = k / Math.pow(lux, a);
+
+  document.getElementById('ldrVal').textContent = '[' + lux + ' lux]';
+  document.getElementById('ldrOut').textContent = formatNum(R);
+}
+
+/* A3 — Piezoelectric Pressure Sensor
+   Formula: P = F / A   (A: cm² → m²)
+*/
+function calcPressure() {
+  const F       = parseFloat(document.getElementById('forceSlider').value);
+  const A_cm2   = parseFloat(document.getElementById('areaSlider').value);
+  const A_m2    = A_cm2 / 10000;
+
+  const P = F / A_m2;
+
+  document.getElementById('forceVal').textContent = '[' + F + ' N]';
+  document.getElementById('areaVal').textContent  = '[' + A_cm2 + ' cm²]';
+  document.getElementById('pressOut').textContent  = formatNum(P);
+}
+
+/* A4 — Ultrasonic Distance Sensor
+   Formula: d = (v × t) / 2   (v=343 m/s, t in µs → convert to s)
+*/
+function calcUltrasonic(val) {
+  const tof_us = parseFloat(val);
+  const t_s    = tof_us / 1e6;
+  const v      = 343;
+
+  const d_m  = (v * t_s) / 2;
+  const d_cm = d_m * 100;
+
+  document.getElementById('tofVal').textContent   = '[' + tof_us + ' µs]';
+  document.getElementById('ultraOut').textContent = formatNum(d_cm);
+}
+
+/* ══════════════════════════════════════
+   DIGITAL SENSOR FUNCTIONS
+══════════════════════════════════════ */
+
+/* D1 — PIR Sensor (toggle) */
+function calcPIR() {
+  const checked = document.getElementById('pirToggle').checked;
+  const out     = checked ? 1 : 0;
+
+  setDigital('pirOut', out);
+  document.getElementById('pirState').textContent = checked
+    ? '[IR change detected]'
+    : '[No change]';
+}
+
+/* D2 — Reed Switch
+   Threshold: output = 1 if B_field > 20 mT
+*/
+function calcReed(val) {
+  const mT  = parseFloat(val);
+  const out = mT > 20 ? 1 : 0;
+
+  document.getElementById('reedVal').textContent = '[' + mT + ' mT]';
+  setDigital('reedOut', out);
+}
+
+/* D3 — Capacitive Touch Sensor
+   Threshold: output = 1 if C > 15 pF
+*/
+function calcCap(val) {
+  const pF  = parseFloat(val);
+  const out = pF > 15 ? 1 : 0;
+
+  document.getElementById('capVal').textContent = '[' + pF + ' pF]';
+  setDigital('capOut', out);
+}
+
+/* D4 — IR Obstacle / Flame Sensor
+   Threshold: output = 1 if distance < 30 cm
+*/
+function calcIR(val) {
+  const cm  = parseFloat(val);
+  const out = cm < 30 ? 1 : 0;
+
+  document.getElementById('irVal').textContent = '[' + cm + ' cm]';
+  setDigital('irOut', out);
+}
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+
+/* Format number: if large use commas + 2dp, else show significant figures */
+function formatNum(n) {
+  if (!isFinite(n)) return 'ERROR';
+  if (n >= 1000000) {
+    return (n / 1000000).toFixed(2) + 'M';
+  }
+  if (n >= 1000) {
+    return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+  if (n >= 1) {
+    return n.toFixed(2);
+  }
+  // Very small numbers
+  return n.toExponential(3);
+}
+
+/* Set digital output element and toggle active class */
+function setDigital(id, val) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  if (val === 1) {
+    el.classList.add('active');
+  } else {
+    el.classList.remove('active');
+  }
+}
+
+/* ══════════════════════════════════════
+   INITIAL VALUES (run on load)
+══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', function () {
+  // Analog
+  calcThermistor(25);
+  calcLDR(500);
+  calcPressure();
+  calcUltrasonic(1000);
+
+  // Digital
+  calcPIR();
+  calcReed(10);
+  calcCap(8);
+  calcIR(60);
+
+  // Fetch arXiv abstract
+  fetchArxivAbstract();
+});
+
+/* ══════════════════════════════════════
+   ARXIV API — LIVE ABSTRACT FETCH
+   Endpoint: https://export.arxiv.org/api/query?id_list=2312.10919
+   Returns Atom XML — we parse it to get title, authors, abstract
+══════════════════════════════════════ */
+function fetchArxivAbstract() {
+  const url = 'https://export.arxiv.org/api/query?id_list=2312.10919';
+  const box  = document.getElementById('arxiv-abstract');
+  const meta = document.getElementById('arxiv-meta');
+  const note = document.querySelector('.fetch-note');
+
+  fetch(url)
+    .then(function (res) {
+      if (!res.ok) throw new Error('Network response was not ok');
+      return res.text();
+    })
+    .then(function (xmlText) {
+      // Parse the Atom XML
+      const parser = new DOMParser();
+      const doc    = parser.parseFromString(xmlText, 'application/xml');
+
+      // Extract fields
+      const entry    = doc.querySelector('entry');
+      const title    = entry.querySelector('title').textContent.trim().replace(/\s+/g, ' ');
+      const summary  = entry.querySelector('summary').textContent.trim().replace(/\s+/g, ' ');
+      const published = entry.querySelector('published').textContent.trim().slice(0, 10);
+      const authors  = Array.from(entry.querySelectorAll('author name'))
+                            .map(function (a) { return a.textContent.trim(); })
+                            .join(', ');
+
+      // Render
+      note.textContent = '✓ Abstract fetched live from arXiv API (export.arxiv.org)';
+      note.style.color = '#1a5f6a';
+
+      box.innerHTML =
+        '<strong style="font-family:\'Libre Baskerville\',serif;font-size:1rem;color:#1a1a1a;">'
+        + title
+        + '</strong>'
+        + '<br/><br/>'
+        + '<span style="font-size:0.83rem;color:#8a7f72;font-style:italic;">'
+        + summary
+        + '</span>';
+
+      meta.textContent = 'Authors: ' + authors + ' | Published: ' + published + ' | arXiv:2312.10919';
+    })
+    .catch(function (err) {
+      note.textContent = '⚠ Could not fetch live abstract (CORS or network issue).';
+      note.style.color = '#c4521a';
+      box.innerHTML =
+        '<p style="color:#8a7f72;font-style:italic;font-size:0.88rem;">'
+        + 'The paper abstract could not be fetched automatically in this browser environment. '
+        + 'You can read the full paper directly at: '
+        + '<a href="https://arxiv.org/abs/2312.10919" target="_blank" rel="noopener" '
+        + 'style="color:#1a5f6a;">arxiv.org/abs/2312.10919</a>'
+        + '</p>';
+      console.warn('arXiv fetch failed:', err);
+    });
+}
+
+</script>
+</body>
+</html>
